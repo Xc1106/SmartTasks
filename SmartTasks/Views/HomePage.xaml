@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SmartTasks.Views.HomePage"
+             Title="Home">
+
+    <VerticalStackLayout Padding="20" Spacing="15">
+
+        <Label Text="My Tasks"
+               FontSize="28"
+               FontAttributes="Bold" />
+
+        <SearchBar Placeholder="Search tasks"
+                   Text="{Binding SearchText}" />
+
+        <Button Text="Add demo task"
+                Command="{Binding RefreshDemoDataCommand}" />
+
+        <CollectionView ItemsSource="{Binding Tasks}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border StrokeThickness="1"
+                            Padding="12"
+                            Margin="0,6"
+                            Stroke="#D3D3D3">
+                        <VerticalStackLayout Spacing="8">
+                            <HorizontalStackLayout Spacing="10">
+                                <CheckBox IsChecked="{Binding IsCompleted}" />
+                                <Label Text="{Binding Title}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+
+                            <Label Text="{Binding Description}"
+                                   FontSize="14"
+                                   TextColor="Gray" />
+
+                            <Label Text="{Binding CreatedAt, StringFormat='Created: {0:dd MMM yyyy HH:mm}'}"
+                                   FontSize="12"
+                                   TextColor="DarkGray" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </VerticalStackLayout>
+</ContentPage>
