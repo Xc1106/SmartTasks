@@ -31,5 +31,17 @@ namespace SmartTasks.ViewModels
                 IsCompleted = false
             });
         }
+
+        [RelayCommand]
+        private void ToggleCompletion(TaskItem task)
+        {
+            _taskService.ToggleTaskCompletion(task);
+        }
+
+        [RelayCommand]
+        private void DeleteTask(TaskItem task)
+        {
+            _taskService.DeleteTask(task);
+        }
     }
 }

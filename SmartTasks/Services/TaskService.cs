@@ -41,7 +41,6 @@ namespace SmartTasks.Services
                 }
                 catch
                 {
-                    // If loading fails, fall back to demo data.
                 }
             }
 
@@ -55,6 +54,24 @@ namespace SmartTasks.Services
             task.CreatedAt = DateTime.Now;
 
             Tasks.Add(task);
+            SaveTasks();
+        }
+
+        public void ToggleTaskCompletion(TaskItem task)
+        {
+            if (task is null)
+                return;
+
+            task.IsCompleted = !task.IsCompleted;
+            SaveTasks();
+        }
+
+        public void DeleteTask(TaskItem task)
+        {
+            if (task is null)
+                return;
+
+            Tasks.Remove(task);
             SaveTasks();
         }
 

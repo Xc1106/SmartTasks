@@ -1,15 +1,43 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace SmartTasks.Models
 {
-    public class TaskItem
+    public class TaskItem : ObservableObject
     {
-        public int Id { get; set; }
+        private int id;
+        private string title = string.Empty;
+        private string description = string.Empty;
+        private bool isCompleted;
+        private DateTime createdAt = DateTime.Now;
 
-        public string Title { get; set; } = string.Empty;
+        public int Id
+        {
+            get => id;
+            set => SetProperty(ref id, value);
+        }
 
-        public string Description { get; set; } = string.Empty;
+        public string Title
+        {
+            get => title;
+            set => SetProperty(ref title, value);
+        }
 
-        public bool IsCompleted { get; set; }
+        public string Description
+        {
+            get => description;
+            set => SetProperty(ref description, value);
+        }
 
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public bool IsCompleted
+        {
+            get => isCompleted;
+            set => SetProperty(ref isCompleted, value);
+        }
+
+        public DateTime CreatedAt
+        {
+            get => createdAt;
+            set => SetProperty(ref createdAt, value);
+        }
     }
 }

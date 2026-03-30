@@ -7,8 +7,9 @@ namespace SmartTasks.Interfaces
     {
         ObservableCollection<TaskItem> Tasks { get; }
 
-        void AddTask(TaskItem task);
-
         void LoadTasks();
+        void AddTask(TaskItem task);
+        void ToggleTaskCompletion(TaskItem task);
+        void DeleteTask(TaskItem task);
     }
 }
