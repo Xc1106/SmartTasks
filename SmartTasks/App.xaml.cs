@@ -1,21 +1,25 @@
-﻿using SmartTasks.Views;
+﻿using Microsoft.Extensions.DependencyInjection;
+using SmartTasks.Views;
 
 namespace SmartTasks;
 
 public partial class App : Application
 {
-    public App()
+    private readonly IServiceProvider _serviceProvider;
+
+    public App(IServiceProvider serviceProvider)
     {
         InitializeComponent();
+        _serviceProvider = serviceProvider;
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var tabs = new TabbedPage();
 
-        tabs.Children.Add(new LoginPage { Title = "Login" });
-        tabs.Children.Add(new HomePage { Title = "Home" });
-        tabs.Children.Add(new AddTaskPage { Title = "Add Task" });
+        tabs.Children.Add(_serviceProvider.GetRequiredService<LoginPage>());
+        tabs.Children.Add(_serviceProvider.GetRequiredService<HomePage>());
+        tabs.Children.Add(_serviceProvider.GetRequiredService<AddTaskPage>());
 
         return new Window(tabs);
     }

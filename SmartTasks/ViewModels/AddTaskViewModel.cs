@@ -1,10 +1,14 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SmartTasks.Interfaces;
+using SmartTasks.Models;
 
 namespace SmartTasks.ViewModels
 {
     public partial class AddTaskViewModel : BaseViewModel
     {
+        private readonly ITaskService _taskService;
+
         public List<string> Priorities { get; } = new() { "Low", "Medium", "High" };
 
         [ObservableProperty]
@@ -25,8 +29,9 @@ namespace SmartTasks.ViewModels
         [ObservableProperty]
         public partial string StatusMessage { get; set; } = string.Empty;
 
-        public AddTaskViewModel()
+        public AddTaskViewModel(ITaskService taskService)
         {
+            _taskService = taskService;
             Title = "Add Task";
         }
 
@@ -39,7 +44,14 @@ namespace SmartTasks.ViewModels
                 return;
             }
 
-            StatusMessage = $"Task '{TaskTitle}' created locally.";
+            _taskService.AddTask(new TaskItem
+            {
+                Title = TaskTitle,
+                Description = $"{Description} | Priority: {SelectedPriority} | Due: {DueDate:dd MMM yyyy} | Important: {IsImportant}",
+                IsCompleted = false
+            });
+
+            StatusMessage = $"Task '{TaskTitle}' added successfully.";
 
             TaskTitle = string.Empty;
             Description = string.Empty;
