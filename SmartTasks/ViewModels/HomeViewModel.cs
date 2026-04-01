@@ -49,5 +49,20 @@ namespace SmartTasks.ViewModels
         {
             await _taskService.DeleteTaskAsync(task);
         }
+
+        public void PrepareEditTask(TaskItem task)
+        {
+            if (task is null)
+                return;
+
+            _taskService.EditingTask = new TaskItem
+            {
+                Id = task.Id,
+                Title = task.Title,
+                Description = task.Description,
+                IsCompleted = task.IsCompleted,
+                CreatedAt = task.CreatedAt
+            };
+        }
     }
 }

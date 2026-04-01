@@ -12,6 +12,8 @@ namespace SmartTasks.Services
 
         public ObservableCollection<TaskItem> Tasks { get; } = new();
 
+        public TaskItem? EditingTask { get; set; }
+
         public async Task InitializeAsync()
         {
             if (_isInitialized)
@@ -89,6 +91,16 @@ namespace SmartTasks.Services
 
             await _database.DeleteAsync(task);
             await LoadTasksAsync();
+        }
+
+        public async Task UpdateTaskAsync(TaskItem task)
+        {
+            if (_database is null || task is null)
+                return;
+
+            await _database.UpdateAsync(task);
+            await LoadTasksAsync();
+            EditingTask = null;
         }
     }
 }

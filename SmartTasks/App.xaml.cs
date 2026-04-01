@@ -20,6 +20,7 @@ public partial class App : Application
         tabs.Children.Add(_serviceProvider.GetRequiredService<LoginPage>());
         tabs.Children.Add(_serviceProvider.GetRequiredService<HomePage>());
         tabs.Children.Add(_serviceProvider.GetRequiredService<AddTaskPage>());
+        tabs.Children.Add(_serviceProvider.GetRequiredService<EditTaskPage>());
 
         return new Window(tabs);
     }

@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SmartTasks.Views.HomePage"
+             x:Name="HomePageRoot"
              Title="Home">
 
     <VerticalStackLayout Padding="20" Spacing="15">
@@ -24,6 +25,7 @@
                             Margin="0,6"
                             Stroke="#D3D3D3">
                         <VerticalStackLayout Spacing="8">
+
                             <HorizontalStackLayout Spacing="10">
                                 <CheckBox IsChecked="{Binding IsCompleted}" />
                                 <Label Text="{Binding Title}"
@@ -39,6 +41,23 @@
                             <Label Text="{Binding CreatedAt, StringFormat='Created: {0:dd MMM yyyy HH:mm}'}"
                                    FontSize="12"
                                    TextColor="DarkGray" />
+
+                            <Label Text="{Binding IsCompleted, StringFormat='Completed: {0}'}"
+                                   FontSize="12"
+                                   TextColor="DarkGreen" />
+
+                            <Button Text="Edit Task"
+                                    Clicked="OnEditTaskClicked"
+                                    CommandParameter="{Binding .}" />
+
+                            <Button Text="Toggle Complete"
+                                    Command="{Binding Source={x:Reference HomePageRoot}, Path=BindingContext.ToggleCompletionCommand}"
+                                    CommandParameter="{Binding .}" />
+
+                            <Button Text="Delete Task"
+                                    Command="{Binding Source={x:Reference HomePageRoot}, Path=BindingContext.DeleteTaskCommand}"
+                                    CommandParameter="{Binding .}" />
+
                         </VerticalStackLayout>
                     </Border>
                 </DataTemplate>
