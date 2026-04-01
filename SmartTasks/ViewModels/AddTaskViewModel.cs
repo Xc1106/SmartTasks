@@ -33,10 +33,11 @@ namespace SmartTasks.ViewModels
         {
             _taskService = taskService;
             Title = "Add Task";
+            _ = _taskService.InitializeAsync();
         }
 
         [RelayCommand]
-        private void AddTask()
+        private async Task AddTask()
         {
             if (string.IsNullOrWhiteSpace(TaskTitle))
             {
@@ -44,7 +45,7 @@ namespace SmartTasks.ViewModels
                 return;
             }
 
-            _taskService.AddTask(new TaskItem
+            await _taskService.AddTaskAsync(new TaskItem
             {
                 Title = TaskTitle,
                 Description = $"{Description} | Priority: {SelectedPriority} | Due: {DueDate:dd MMM yyyy} | Important: {IsImportant}",

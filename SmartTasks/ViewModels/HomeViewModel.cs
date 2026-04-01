@@ -19,17 +19,35 @@ namespace SmartTasks.ViewModels
         {
             _taskService = taskService;
             Title = "Home";
+            _ = InitializeAsync();
+        }
+
+        private async Task InitializeAsync()
+        {
+            await _taskService.InitializeAsync();
         }
 
         [RelayCommand]
-        private void RefreshDemoData()
+        private async Task RefreshDemoData()
         {
-            _taskService.AddTask(new TaskItem
+            await _taskService.AddTaskAsync(new TaskItem
             {
                 Title = "New demo task",
                 Description = "This item was added from the Home page button.",
                 IsCompleted = false
             });
+        }
+
+        [RelayCommand]
+        private async Task ToggleCompletion(TaskItem task)
+        {
+            await _taskService.ToggleTaskCompletionAsync(task);
+        }
+
+        [RelayCommand]
+        private async Task DeleteTask(TaskItem task)
+        {
+            await _taskService.DeleteTaskAsync(task);
         }
     }
 }

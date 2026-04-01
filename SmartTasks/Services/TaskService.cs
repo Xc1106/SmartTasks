@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
-using System.Text.Json;
-using Microsoft.Maui.Storage;
+using SQLite;
 using SmartTasks.Interfaces;
 using SmartTasks.Models;
 
@@ -8,81 +7,88 @@ namespace SmartTasks.Services
 {
     public class TaskService : ITaskService
     {
-        private const string StorageKey = "smarttasks_saved_tasks";
+        private SQLiteAsyncConnection? _database;
+        private bool _isInitialized;
 
         public ObservableCollection<TaskItem> Tasks { get; } = new();
 
-        public TaskService()
+        public async Task InitializeAsync()
         {
-            LoadTasks();
+            if (_isInitialized)
+                return;
+
+            var dbPath = Path.Combine(FileSystem.AppDataDirectory, "smarttasks.db");
+            _database = new SQLiteAsyncConnection(dbPath);
+
+            await _database.CreateTableAsync<TaskItem>();
+            _isInitialized = true;
+
+            await LoadTasksAsync();
+
+            if (Tasks.Count == 0)
+            {
+                await AddTaskAsync(new TaskItem
+                {
+                    Title = "Finish MAUI setup",
+                    Description = "Create the project structure and push the first commits.",
+                    IsCompleted = true,
+                    CreatedAt = DateTime.Now.AddDays(-1)
+                });
+
+                await AddTaskAsync(new TaskItem
+                {
+                    Title = "Build task pages",
+                    Description = "Create Login, Home, and Add Task pages.",
+                    IsCompleted = false,
+                    CreatedAt = DateTime.Now
+                });
+            }
         }
 
-        public void LoadTasks()
+        public async Task LoadTasksAsync()
         {
+            if (_database is null)
+                return;
+
             Tasks.Clear();
 
-            var savedJson = Preferences.Default.Get(StorageKey, string.Empty);
+            var items = await _database.Table<TaskItem>()
+                .OrderByDescending(t => t.CreatedAt)
+                .ToListAsync();
 
-            if (!string.IsNullOrWhiteSpace(savedJson))
+            foreach (var item in items)
             {
-                try
-                {
-                    var savedTasks = JsonSerializer.Deserialize<List<TaskItem>>(savedJson);
-
-                    if (savedTasks is not null && savedTasks.Count > 0)
-                    {
-                        foreach (var task in savedTasks)
-                        {
-                            Tasks.Add(task);
-                        }
-
-                        return;
-                    }
-                }
-                catch
-                {
-                    // If loading fails, fall back to demo data.
-                }
+                Tasks.Add(item);
             }
-
-            LoadDefaultTasks();
-            SaveTasks();
         }
 
-        public void AddTask(TaskItem task)
+        public async Task AddTaskAsync(TaskItem task)
         {
-            task.Id = Tasks.Count > 0 ? Tasks.Max(t => t.Id) + 1 : 1;
+            if (_database is null)
+                return;
+
             task.CreatedAt = DateTime.Now;
-
-            Tasks.Add(task);
-            SaveTasks();
+            await _database.InsertAsync(task);
+            await LoadTasksAsync();
         }
 
-        private void LoadDefaultTasks()
+        public async Task ToggleTaskCompletionAsync(TaskItem task)
         {
-            Tasks.Add(new TaskItem
-            {
-                Id = 1,
-                Title = "Finish MAUI setup",
-                Description = "Create the project structure and push the first commits.",
-                IsCompleted = true,
-                CreatedAt = DateTime.Now.AddDays(-1)
-            });
+            if (_database is null || task is null)
+                return;
 
-            Tasks.Add(new TaskItem
-            {
-                Id = 2,
-                Title = "Build task pages",
-                Description = "Create Login, Home, and Add Task pages.",
-                IsCompleted = false,
-                CreatedAt = DateTime.Now
-            });
+            task.IsCompleted = !task.IsCompleted;
+            await _database.UpdateAsync(task);
+            await LoadTasksAsync();
         }
 
-        private void SaveTasks()
+        public async Task DeleteTaskAsync(TaskItem task)
         {
-            var json = JsonSerializer.Serialize(Tasks);
-            Preferences.Default.Set(StorageKey, json);
+            if (_database is null || task is null)
+                return;
+
+            await _database.DeleteAsync(task);
+            await LoadTasksAsync();
         }
     }
 }
