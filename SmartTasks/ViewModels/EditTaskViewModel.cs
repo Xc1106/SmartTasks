@@ -27,6 +27,9 @@ namespace SmartTasks.ViewModels
         [ObservableProperty]
         public partial string StatusMessage { get; set; } = string.Empty;
 
+        [ObservableProperty]
+        public partial bool IsSuccess { get; set; }
+
         public EditTaskViewModel(ITaskService taskService)
         {
             _taskService = taskService;
@@ -39,6 +42,7 @@ namespace SmartTasks.ViewModels
 
             if (task is null)
             {
+                IsSuccess = false;
                 StatusMessage = "Please select a task from Home page first.";
                 TaskId = 0;
                 TaskTitle = string.Empty;
@@ -59,27 +63,52 @@ namespace SmartTasks.ViewModels
         [RelayCommand]
         private async Task SaveChanges()
         {
+            var cleanedTitle = TaskTitle?.Trim() ?? string.Empty;
+            var cleanedDescription = Description?.Trim() ?? string.Empty;
+
             if (TaskId == 0)
             {
+                IsSuccess = false;
                 StatusMessage = "No task selected.";
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(TaskTitle))
+            if (string.IsNullOrWhiteSpace(cleanedTitle))
             {
-                StatusMessage = "Please enter a task title.";
+                IsSuccess = false;
+                StatusMessage = "Task title is required.";
                 return;
+            }
+
+            if (cleanedTitle.Length < 3)
+            {
+                IsSuccess = false;
+                StatusMessage = "Task title must be at least 3 characters.";
+                return;
+            }
+
+            if (cleanedTitle.Length > 50)
+            {
+                IsSuccess = false;
+                StatusMessage = "Task title must be 50 characters or fewer.";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(cleanedDescription))
+            {
+                cleanedDescription = "No description provided.";
             }
 
             await _taskService.UpdateTaskAsync(new TaskItem
             {
                 Id = TaskId,
-                Title = TaskTitle,
-                Description = Description,
+                Title = cleanedTitle,
+                Description = cleanedDescription,
                 IsCompleted = IsCompleted,
                 CreatedAt = CreatedAt
             });
 
+            IsSuccess = true;
             StatusMessage = "Task updated successfully.";
         }
     }

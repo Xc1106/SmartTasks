@@ -29,6 +29,9 @@ namespace SmartTasks.ViewModels
         [ObservableProperty]
         public partial string StatusMessage { get; set; } = string.Empty;
 
+        [ObservableProperty]
+        public partial bool IsSuccess { get; set; }
+
         public AddTaskViewModel(ITaskService taskService)
         {
             _taskService = taskService;
@@ -39,20 +42,44 @@ namespace SmartTasks.ViewModels
         [RelayCommand]
         private async Task AddTask()
         {
-            if (string.IsNullOrWhiteSpace(TaskTitle))
+            var cleanedTitle = TaskTitle?.Trim() ?? string.Empty;
+            var cleanedDescription = Description?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(cleanedTitle))
             {
-                StatusMessage = "Please enter a task title.";
+                IsSuccess = false;
+                StatusMessage = "Task title is required.";
                 return;
+            }
+
+            if (cleanedTitle.Length < 3)
+            {
+                IsSuccess = false;
+                StatusMessage = "Task title must be at least 3 characters.";
+                return;
+            }
+
+            if (cleanedTitle.Length > 50)
+            {
+                IsSuccess = false;
+                StatusMessage = "Task title must be 50 characters or fewer.";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(cleanedDescription))
+            {
+                cleanedDescription = "No description provided.";
             }
 
             await _taskService.AddTaskAsync(new TaskItem
             {
-                Title = TaskTitle,
-                Description = $"{Description} | Priority: {SelectedPriority} | Due: {DueDate:dd MMM yyyy} | Important: {IsImportant}",
+                Title = cleanedTitle,
+                Description = $"{cleanedDescription} | Priority: {SelectedPriority} | Due: {DueDate:dd MMM yyyy} | Important: {IsImportant}",
                 IsCompleted = false
             });
 
-            StatusMessage = $"Task '{TaskTitle}' added successfully.";
+            IsSuccess = true;
+            StatusMessage = $"Task '{cleanedTitle}' added successfully.";
 
             TaskTitle = string.Empty;
             Description = string.Empty;

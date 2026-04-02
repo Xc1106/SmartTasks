@@ -42,9 +42,23 @@
                                    FontSize="12"
                                    TextColor="DarkGray" />
 
-                            <Label Text="{Binding IsCompleted, StringFormat='Completed: {0}'}"
-                                   FontSize="12"
-                                   TextColor="DarkGreen" />
+                            <Label FontSize="12"
+       FontAttributes="Bold">
+    <Label.Triggers>
+        <DataTrigger TargetType="Label"
+                     Binding="{Binding IsCompleted}"
+                     Value="True">
+            <Setter Property="Text" Value="Status: Completed" />
+            <Setter Property="TextColor" Value="Green" />
+        </DataTrigger>
+        <DataTrigger TargetType="Label"
+                     Binding="{Binding IsCompleted}"
+                     Value="False">
+            <Setter Property="Text" Value="Status: In Progress" />
+            <Setter Property="TextColor" Value="DarkOrange" />
+        </DataTrigger>
+    </Label.Triggers>
+</Label>
 
                             <Button Text="Edit Task"
                                     Clicked="OnEditTaskClicked"
