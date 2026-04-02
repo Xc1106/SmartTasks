@@ -17,7 +17,13 @@
         <Button Text="Add demo task"
                 Command="{Binding RefreshDemoDataCommand}" />
 
-        <CollectionView ItemsSource="{Binding Tasks}">
+        <Label Text="No tasks found."
+               IsVisible="{Binding IsEmptyStateVisible}"
+               FontSize="16"
+               TextColor="Gray"
+               HorizontalOptions="Center" />
+
+        <CollectionView ItemsSource="{Binding FilteredTasks}">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Border StrokeThickness="1"
