@@ -28,12 +28,14 @@ public static class MauiProgram
         builder.Services.AddSingleton<AddTaskViewModel>();
         builder.Services.AddSingleton<EditTaskViewModel>();
         builder.Services.AddSingleton<SettingsViewModel>();
+        builder.Services.AddSingleton<AboutViewModel>();
 
         builder.Services.AddSingleton<LoginPage>();
         builder.Services.AddSingleton<HomePage>();
         builder.Services.AddSingleton<AddTaskPage>();
         builder.Services.AddSingleton<EditTaskPage>();
         builder.Services.AddSingleton<SettingsPage>();
+        builder.Services.AddSingleton<AboutPage>();
 
 #if DEBUG
         // builder.Logging.AddDebug();
