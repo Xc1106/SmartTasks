@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using SmartTasks.Interfaces;
 using SmartTasks.Views;
 
 namespace SmartTasks;
@@ -7,10 +8,11 @@ public partial class App : Application
 {
     private readonly IServiceProvider _serviceProvider;
 
-    public App(IServiceProvider serviceProvider)
+    public App(IServiceProvider serviceProvider, IThemeService themeService)
     {
         InitializeComponent();
         _serviceProvider = serviceProvider;
+        themeService.ApplySavedTheme();
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
@@ -21,6 +23,7 @@ public partial class App : Application
         tabs.Children.Add(_serviceProvider.GetRequiredService<HomePage>());
         tabs.Children.Add(_serviceProvider.GetRequiredService<AddTaskPage>());
         tabs.Children.Add(_serviceProvider.GetRequiredService<EditTaskPage>());
+        tabs.Children.Add(_serviceProvider.GetRequiredService<SettingsPage>());
 
         return new Window(tabs);
     }

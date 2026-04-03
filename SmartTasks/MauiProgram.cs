@@ -21,16 +21,19 @@ public static class MauiProgram
             });
 
         builder.Services.AddSingleton<ITaskService, TaskService>();
+        builder.Services.AddSingleton<IThemeService, ThemeService>();
 
         builder.Services.AddSingleton<LoginViewModel>();
         builder.Services.AddSingleton<HomeViewModel>();
         builder.Services.AddSingleton<AddTaskViewModel>();
         builder.Services.AddSingleton<EditTaskViewModel>();
+        builder.Services.AddSingleton<SettingsViewModel>();
 
         builder.Services.AddSingleton<LoginPage>();
         builder.Services.AddSingleton<HomePage>();
         builder.Services.AddSingleton<AddTaskPage>();
         builder.Services.AddSingleton<EditTaskPage>();
+        builder.Services.AddSingleton<SettingsPage>();
 
 #if DEBUG
         // builder.Logging.AddDebug();
