@@ -5,84 +5,135 @@
              x:Name="HomePageRoot"
              Title="Home">
 
-    <VerticalStackLayout Padding="20" Spacing="15">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
 
-        <Label Text="My Tasks"
-               FontSize="28"
-               FontAttributes="Bold" />
+            <Label Text="My Tasks"
+                   FontSize="28"
+                   FontAttributes="Bold" />
 
-        <SearchBar Placeholder="Search tasks"
-                   Text="{Binding SearchText}" />
+            <Grid ColumnDefinitions="*,*,*"
+                  ColumnSpacing="10">
 
-        <Button Text="Add demo task"
-                Command="{Binding RefreshDemoDataCommand}" />
+                <Border Grid.Column="0"
+                        Stroke="#D3D3D3"
+                        StrokeThickness="1"
+                        Padding="10">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Total"
+                               FontSize="14"
+                               TextColor="Gray" />
+                        <Label Text="{Binding TotalTasksCount}"
+                               FontSize="24"
+                               FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
 
-        <Label Text="No tasks found."
-               IsVisible="{Binding IsEmptyStateVisible}"
-               FontSize="16"
-               TextColor="Gray"
-               HorizontalOptions="Center" />
+                <Border Grid.Column="1"
+                        Stroke="#D3D3D3"
+                        StrokeThickness="1"
+                        Padding="10">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Completed"
+                               FontSize="14"
+                               TextColor="Gray" />
+                        <Label Text="{Binding CompletedTasksCount}"
+                               FontSize="24"
+                               FontAttributes="Bold"
+                               TextColor="Green" />
+                    </VerticalStackLayout>
+                </Border>
 
-        <CollectionView ItemsSource="{Binding FilteredTasks}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Border StrokeThickness="1"
-                            Padding="12"
-                            Margin="0,6"
-                            Stroke="#D3D3D3">
-                        <VerticalStackLayout Spacing="8">
+                <Border Grid.Column="2"
+                        Stroke="#D3D3D3"
+                        StrokeThickness="1"
+                        Padding="10">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Pending"
+                               FontSize="14"
+                               TextColor="Gray" />
+                        <Label Text="{Binding PendingTasksCount}"
+                               FontSize="24"
+                               FontAttributes="Bold"
+                               TextColor="DarkOrange" />
+                    </VerticalStackLayout>
+                </Border>
 
-                            <HorizontalStackLayout Spacing="10">
-                                <CheckBox IsChecked="{Binding IsCompleted}" />
-                                <Label Text="{Binding Title}"
-                                       FontSize="18"
-                                       FontAttributes="Bold"
-                                       VerticalOptions="Center" />
-                            </HorizontalStackLayout>
+            </Grid>
 
-                            <Label Text="{Binding Description}"
-                                   FontSize="14"
-                                   TextColor="Gray" />
+            <SearchBar Placeholder="Search tasks"
+                       Text="{Binding SearchText}" />
 
-                            <Label Text="{Binding CreatedAt, StringFormat='Created: {0:dd MMM yyyy HH:mm}'}"
-                                   FontSize="12"
-                                   TextColor="DarkGray" />
+            <Button Text="Add demo task"
+                    Command="{Binding RefreshDemoDataCommand}" />
 
-                            <Label FontSize="12"
-       FontAttributes="Bold">
-    <Label.Triggers>
-        <DataTrigger TargetType="Label"
-                     Binding="{Binding IsCompleted}"
-                     Value="True">
-            <Setter Property="Text" Value="Status: Completed" />
-            <Setter Property="TextColor" Value="Green" />
-        </DataTrigger>
-        <DataTrigger TargetType="Label"
-                     Binding="{Binding IsCompleted}"
-                     Value="False">
-            <Setter Property="Text" Value="Status: In Progress" />
-            <Setter Property="TextColor" Value="DarkOrange" />
-        </DataTrigger>
-    </Label.Triggers>
-</Label>
+            <Label Text="No tasks found."
+                   IsVisible="{Binding IsEmptyStateVisible}"
+                   FontSize="16"
+                   TextColor="Gray"
+                   HorizontalOptions="Center" />
 
-                            <Button Text="Edit Task"
-                                    Clicked="OnEditTaskClicked"
-                                    CommandParameter="{Binding .}" />
+            <CollectionView ItemsSource="{Binding FilteredTasks}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border StrokeThickness="1"
+                                Padding="12"
+                                Margin="0,6"
+                                Stroke="#D3D3D3">
+                            <VerticalStackLayout Spacing="8">
 
-                            <Button Text="Toggle Complete"
-                                    Command="{Binding Source={x:Reference HomePageRoot}, Path=BindingContext.ToggleCompletionCommand}"
-                                    CommandParameter="{Binding .}" />
+                                <HorizontalStackLayout Spacing="10">
+                                    <CheckBox IsChecked="{Binding IsCompleted}" />
+                                    <Label Text="{Binding Title}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
 
-                            <Button Text="Delete Task"
-                                    Command="{Binding Source={x:Reference HomePageRoot}, Path=BindingContext.DeleteTaskCommand}"
-                                    CommandParameter="{Binding .}" />
+                                <Label Text="{Binding Description}"
+                                       FontSize="14"
+                                       TextColor="Gray" />
 
-                        </VerticalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+                                <Label Text="{Binding CreatedAt, StringFormat='Created: {0:dd MMM yyyy HH:mm}'}"
+                                       FontSize="12"
+                                       TextColor="DarkGray" />
 
-    </VerticalStackLayout>
+                                <Label FontSize="12"
+                                       FontAttributes="Bold">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label"
+                                                     Binding="{Binding IsCompleted}"
+                                                     Value="True">
+                                            <Setter Property="Text" Value="Status: Completed" />
+                                            <Setter Property="TextColor" Value="Green" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label"
+                                                     Binding="{Binding IsCompleted}"
+                                                     Value="False">
+                                            <Setter Property="Text" Value="Status: In Progress" />
+                                            <Setter Property="TextColor" Value="DarkOrange" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+
+                                <Button Text="Edit Task"
+                                        Clicked="OnEditTaskClicked"
+                                        CommandParameter="{Binding .}" />
+
+                                <Button Text="Toggle Complete"
+                                        Command="{Binding Source={x:Reference HomePageRoot}, Path=BindingContext.ToggleCompletionCommand}"
+                                        CommandParameter="{Binding .}" />
+
+                                <Button Text="Delete Task"
+                                        Command="{Binding Source={x:Reference HomePageRoot}, Path=BindingContext.DeleteTaskCommand}"
+                                        CommandParameter="{Binding .}" />
+
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>
