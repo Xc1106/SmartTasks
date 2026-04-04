@@ -15,10 +15,9 @@ public partial class HomePage : ContentPage
     {
         if (sender is Button button &&
             button.CommandParameter is TaskItem task &&
-            BindingContext is HomeViewModel viewModel)
+            BindingContext is HomeViewModel viewModel &&
+            viewModel.PrepareEditTask(task))
         {
-            viewModel.PrepareEditTask(task);
-
             if (Parent is TabbedPage tabs && tabs.Children.Count > 3)
             {
                 tabs.CurrentPage = tabs.Children[3];

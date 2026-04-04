@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.ApplicationModel;
 using SmartTasks.Interfaces;
 using SmartTasks.Models;
 
@@ -11,6 +12,7 @@ namespace SmartTasks.ViewModels
     public partial class HomeViewModel : BaseViewModel
     {
         private readonly ITaskService _taskService;
+        private readonly IAuthService _authService;
 
         public ObservableCollection<TaskItem> Tasks => _taskService.Tasks;
 
@@ -22,18 +24,34 @@ namespace SmartTasks.ViewModels
         [ObservableProperty]
         public partial bool IsEmptyStateVisible { get; set; }
 
+        [ObservableProperty]
+        public partial bool IsAuthenticated { get; set; }
+
+        [ObservableProperty]
+        public partial string CurrentUserEmail { get; set; } = string.Empty;
+
+        [ObservableProperty]
+        public partial string StatusMessage { get; set; } = string.Empty;
+
+        [ObservableProperty]
+        public partial bool IsStatusError { get; set; }
+
+        public bool IsAuthenticationNoticeVisible => !IsAuthenticated;
+
         public int TotalTasksCount => Tasks.Count;
 
         public int CompletedTasksCount => Tasks.Count(t => t.IsCompleted);
 
         public int PendingTasksCount => Tasks.Count(t => !t.IsCompleted);
 
-        public HomeViewModel(ITaskService taskService)
+        public HomeViewModel(ITaskService taskService, IAuthService authService)
         {
             _taskService = taskService;
+            _authService = authService;
             Title = "Home";
 
             Tasks.CollectionChanged += OnTasksCollectionChanged;
+            _authService.AuthStateChanged += OnAuthStateChanged;
 
             foreach (var task in Tasks)
             {
@@ -43,17 +61,52 @@ namespace SmartTasks.ViewModels
             _ = InitializeAsync();
         }
 
+        partial void OnSearchTextChanged(string value)
+        {
+            ApplyFilter();
+        }
+
+        partial void OnIsAuthenticatedChanged(bool value)
+        {
+            OnPropertyChanged(nameof(IsAuthenticationNoticeVisible));
+        }
+
         private async Task InitializeAsync()
         {
             await _taskService.InitializeAsync();
+            await _authService.TryRestoreSessionAsync();
+
             HookTaskEvents();
+            UpdateAuthState();
             ApplyFilter();
             RefreshStatistics();
         }
 
-        partial void OnSearchTextChanged(string value)
+        private void OnAuthStateChanged(object? sender, EventArgs e)
         {
-            ApplyFilter();
+            MainThread.BeginInvokeOnMainThread(UpdateAuthState);
+        }
+
+        private void UpdateAuthState()
+        {
+            IsAuthenticated = _authService.IsSignedIn;
+            CurrentUserEmail = _authService.CurrentUserEmail ?? string.Empty;
+
+            if (IsAuthenticated && IsStatusError && StatusMessage == "Please sign in first to manage tasks.")
+            {
+                IsStatusError = false;
+                StatusMessage = string.Empty;
+            }
+        }
+
+        private bool RequireAuthentication()
+        {
+            if (IsAuthenticated)
+                return true;
+
+            IsStatusError = true;
+            StatusMessage = "Please sign in first to manage tasks.";
+            return false;
         }
 
         private void OnTasksCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -130,6 +183,9 @@ namespace SmartTasks.ViewModels
         [RelayCommand]
         private async Task RefreshDemoData()
         {
+            if (!RequireAuthentication())
+                return;
+
             await _taskService.AddTaskAsync(new TaskItem
             {
                 Title = "New demo task",
@@ -137,6 +193,8 @@ namespace SmartTasks.ViewModels
                 IsCompleted = false
             });
 
+            IsStatusError = false;
+            StatusMessage = "Demo task added.";
             ApplyFilter();
             RefreshStatistics();
         }
@@ -144,7 +202,12 @@ namespace SmartTasks.ViewModels
         [RelayCommand]
         private async Task ToggleCompletion(TaskItem task)
         {
+            if (!RequireAuthentication())
+                return;
+
             await _taskService.ToggleTaskCompletionAsync(task);
+            IsStatusError = false;
+            StatusMessage = "Task status updated.";
             ApplyFilter();
             RefreshStatistics();
         }
@@ -152,15 +215,20 @@ namespace SmartTasks.ViewModels
         [RelayCommand]
         private async Task DeleteTask(TaskItem task)
         {
+            if (!RequireAuthentication())
+                return;
+
             await _taskService.DeleteTaskAsync(task);
+            IsStatusError = false;
+            StatusMessage = "Task deleted.";
             ApplyFilter();
             RefreshStatistics();
         }
 
-        public void PrepareEditTask(TaskItem task)
+        public bool PrepareEditTask(TaskItem task)
         {
-            if (task is null)
-                return;
+            if (!RequireAuthentication())
+                return false;
 
             _taskService.EditingTask = new TaskItem
             {
@@ -170,6 +238,10 @@ namespace SmartTasks.ViewModels
                 IsCompleted = task.IsCompleted,
                 CreatedAt = task.CreatedAt
             };
+
+            IsStatusError = false;
+            StatusMessage = "Task loaded for editing.";
+            return true;
         }
     }
 }

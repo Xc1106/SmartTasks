@@ -12,6 +12,32 @@
                    FontSize="28"
                    FontAttributes="Bold" />
 
+            <Label Text="{Binding CurrentUserEmail, StringFormat='Signed in as: {0}'}"
+                   IsVisible="{Binding IsAuthenticated}"
+                   FontAttributes="Bold"
+                   TextColor="Green" />
+
+            <Label Text="Please sign in first to manage tasks."
+                   IsVisible="{Binding IsAuthenticationNoticeVisible}"
+                   FontAttributes="Bold"
+                   TextColor="Crimson" />
+
+            <Label Text="{Binding StatusMessage}"
+                   FontAttributes="Bold">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label"
+                                 Binding="{Binding IsStatusError}"
+                                 Value="True">
+                        <Setter Property="TextColor" Value="Crimson" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Label"
+                                 Binding="{Binding IsStatusError}"
+                                 Value="False">
+                        <Setter Property="TextColor" Value="Green" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+
             <Grid ColumnDefinitions="*,*,*"
                   ColumnSpacing="10">
 
@@ -65,7 +91,8 @@
                        Text="{Binding SearchText}" />
 
             <Button Text="Add demo task"
-                    Command="{Binding RefreshDemoDataCommand}" />
+                    Command="{Binding RefreshDemoDataCommand}"
+                    IsEnabled="{Binding IsAuthenticated}" />
 
             <Label Text="No tasks found."
                    IsVisible="{Binding IsEmptyStateVisible}"
@@ -83,7 +110,8 @@
                             <VerticalStackLayout Spacing="8">
 
                                 <HorizontalStackLayout Spacing="10">
-                                    <CheckBox IsChecked="{Binding IsCompleted}" />
+                                    <CheckBox IsChecked="{Binding IsCompleted}"
+                                              IsEnabled="False" />
                                     <Label Text="{Binding Title}"
                                            FontSize="18"
                                            FontAttributes="Bold"
@@ -118,15 +146,18 @@
 
                                 <Button Text="Edit Task"
                                         Clicked="OnEditTaskClicked"
-                                        CommandParameter="{Binding .}" />
+                                        CommandParameter="{Binding .}"
+                                        IsEnabled="{Binding Source={x:Reference HomePageRoot}, Path=BindingContext.IsAuthenticated}" />
 
                                 <Button Text="Toggle Complete"
                                         Command="{Binding Source={x:Reference HomePageRoot}, Path=BindingContext.ToggleCompletionCommand}"
-                                        CommandParameter="{Binding .}" />
+                                        CommandParameter="{Binding .}"
+                                        IsEnabled="{Binding Source={x:Reference HomePageRoot}, Path=BindingContext.IsAuthenticated}" />
 
                                 <Button Text="Delete Task"
                                         Command="{Binding Source={x:Reference HomePageRoot}, Path=BindingContext.DeleteTaskCommand}"
-                                        CommandParameter="{Binding .}" />
+                                        CommandParameter="{Binding .}"
+                                        IsEnabled="{Binding Source={x:Reference HomePageRoot}, Path=BindingContext.IsAuthenticated}" />
 
                             </VerticalStackLayout>
                         </Border>

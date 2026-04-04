@@ -2,13 +2,12 @@ using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Maui.Storage;
 using SmartTasks.Interfaces;
-using SmartTasks.Models;
 
 namespace SmartTasks.Services
 {
     public class FirebaseAuthService : IAuthService
     {
-        private const string FirebaseApiKey = "AIzaSyCNy4WQG445zJKRqHSYPk5KZngNfkrgB2s";
+        private const string FirebaseApiKey = "PASTE_YOUR_FIREBASE_WEB_API_KEY";
 
         private const string EmailKey = "auth_email";
         private const string IdTokenKey = "auth_id_token";
@@ -17,6 +16,8 @@ namespace SmartTasks.Services
         private const string ExpiresInKey = "auth_expires_in";
 
         private readonly HttpClient _httpClient;
+
+        public event EventHandler? AuthStateChanged;
 
         public bool IsSignedIn { get; private set; }
 
@@ -56,6 +57,8 @@ namespace SmartTasks.Services
             CurrentUserEmail = null;
             IsSignedIn = false;
 
+            RaiseAuthStateChanged();
+
             await Task.CompletedTask;
         }
 
@@ -68,11 +71,13 @@ namespace SmartTasks.Services
             {
                 CurrentUserEmail = email;
                 IsSignedIn = true;
+                RaiseAuthStateChanged();
                 return true;
             }
 
             CurrentUserEmail = null;
             IsSignedIn = false;
+            RaiseAuthStateChanged();
             return false;
         }
 
@@ -82,7 +87,6 @@ namespace SmartTasks.Services
             string password,
             string successMessage)
         {
-            
             try
             {
                 var payload = new FirebaseAuthRequest
@@ -112,6 +116,8 @@ namespace SmartTasks.Services
                     CurrentUserEmail = authResponse.Email ?? email;
                     IsSignedIn = true;
 
+                    RaiseAuthStateChanged();
+
                     return (true, successMessage);
                 }
 
@@ -124,6 +130,11 @@ namespace SmartTasks.Services
             {
                 return (false, ex.Message);
             }
+        }
+
+        private void RaiseAuthStateChanged()
+        {
+            AuthStateChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private class FirebaseAuthRequest

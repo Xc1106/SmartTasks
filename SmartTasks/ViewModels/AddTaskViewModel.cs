@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.ApplicationModel;
 using SmartTasks.Interfaces;
 using SmartTasks.Models;
 
@@ -8,6 +9,7 @@ namespace SmartTasks.ViewModels
     public partial class AddTaskViewModel : BaseViewModel
     {
         private readonly ITaskService _taskService;
+        private readonly IAuthService _authService;
 
         public List<string> Priorities { get; } = new() { "Low", "Medium", "High" };
 
@@ -32,16 +34,58 @@ namespace SmartTasks.ViewModels
         [ObservableProperty]
         public partial bool IsSuccess { get; set; }
 
-        public AddTaskViewModel(ITaskService taskService)
+        [ObservableProperty]
+        public partial bool IsAuthenticated { get; set; }
+
+        [ObservableProperty]
+        public partial string CurrentUserEmail { get; set; } = string.Empty;
+
+        public bool IsAuthenticationNoticeVisible => !IsAuthenticated;
+
+        public AddTaskViewModel(ITaskService taskService, IAuthService authService)
         {
             _taskService = taskService;
+            _authService = authService;
             Title = "Add Task";
-            _ = _taskService.InitializeAsync();
+
+            _authService.AuthStateChanged += OnAuthStateChanged;
+
+            _ = InitializeAsync();
+        }
+
+        partial void OnIsAuthenticatedChanged(bool value)
+        {
+            OnPropertyChanged(nameof(IsAuthenticationNoticeVisible));
+        }
+
+        private async Task InitializeAsync()
+        {
+            await _taskService.InitializeAsync();
+            await _authService.TryRestoreSessionAsync();
+            UpdateAuthState();
+        }
+
+        private void OnAuthStateChanged(object? sender, EventArgs e)
+        {
+            MainThread.BeginInvokeOnMainThread(UpdateAuthState);
+        }
+
+        private void UpdateAuthState()
+        {
+            IsAuthenticated = _authService.IsSignedIn;
+            CurrentUserEmail = _authService.CurrentUserEmail ?? string.Empty;
         }
 
         [RelayCommand]
         private async Task AddTask()
         {
+            if (!IsAuthenticated)
+            {
+                IsSuccess = false;
+                StatusMessage = "Please sign in before adding tasks.";
+                return;
+            }
+
             var cleanedTitle = TaskTitle?.Trim() ?? string.Empty;
             var cleanedDescription = Description?.Trim() ?? string.Empty;
 

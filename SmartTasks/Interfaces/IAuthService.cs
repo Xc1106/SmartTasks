@@ -2,6 +2,8 @@ namespace SmartTasks.Interfaces
 {
     public interface IAuthService
     {
+        event EventHandler? AuthStateChanged;
+
         bool IsSignedIn { get; }
         string? CurrentUserEmail { get; }
 

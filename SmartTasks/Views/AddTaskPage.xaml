@@ -11,6 +11,16 @@
                    FontSize="28"
                    FontAttributes="Bold" />
 
+            <Label Text="{Binding CurrentUserEmail, StringFormat='Signed in as: {0}'}"
+                   IsVisible="{Binding IsAuthenticated}"
+                   FontAttributes="Bold"
+                   TextColor="Green" />
+
+            <Label Text="Please sign in first to add tasks."
+                   IsVisible="{Binding IsAuthenticationNoticeVisible}"
+                   FontAttributes="Bold"
+                   TextColor="Crimson" />
+
             <Entry Placeholder="Task title (3-50 characters)"
                    MaxLength="50"
                    Text="{Binding TaskTitle}" />
@@ -32,7 +42,8 @@
             </HorizontalStackLayout>
 
             <Button Text="Save Task"
-                    Command="{Binding AddTaskCommand}" />
+                    Command="{Binding AddTaskCommand}"
+                    IsEnabled="{Binding IsAuthenticated}" />
 
             <Label Text="{Binding StatusMessage}"
                    FontAttributes="Bold">

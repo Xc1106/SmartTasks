@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.ApplicationModel;
 using SmartTasks.Interfaces;
 
 namespace SmartTasks.ViewModels
@@ -30,20 +31,33 @@ namespace SmartTasks.ViewModels
         {
             _authService = authService;
             Title = "Login";
+
+            _authService.AuthStateChanged += OnAuthStateChanged;
+
             _ = RestoreSessionAsync();
         }
 
         private async Task RestoreSessionAsync()
         {
             var restored = await _authService.TryRestoreSessionAsync();
+            UpdateAuthState();
 
             if (restored)
             {
-                IsSignedIn = true;
-                SignedInUser = _authService.CurrentUserEmail ?? string.Empty;
                 IsSuccess = true;
                 StatusMessage = "Session restored successfully.";
             }
+        }
+
+        private void OnAuthStateChanged(object? sender, EventArgs e)
+        {
+            MainThread.BeginInvokeOnMainThread(UpdateAuthState);
+        }
+
+        private void UpdateAuthState()
+        {
+            IsSignedIn = _authService.IsSignedIn;
+            SignedInUser = _authService.CurrentUserEmail ?? string.Empty;
         }
 
         [RelayCommand]
@@ -63,11 +77,10 @@ namespace SmartTasks.ViewModels
         {
             await _authService.SignOutAsync();
 
-            IsSignedIn = false;
-            SignedInUser = string.Empty;
-            Password = string.Empty;
             IsSuccess = true;
             StatusMessage = "Signed out successfully.";
+            Password = string.Empty;
+            UpdateAuthState();
         }
 
         private async Task HandleAuthAsync(Func<Task<(bool Success, string Message)>> action)
@@ -97,9 +110,8 @@ namespace SmartTasks.ViewModels
 
                 if (result.Success)
                 {
-                    IsSignedIn = true;
-                    SignedInUser = _authService.CurrentUserEmail ?? Email;
                     Password = string.Empty;
+                    UpdateAuthState();
                 }
             }
             finally
