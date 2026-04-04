@@ -11,7 +11,7 @@
                    FontSize="28"
                    FontAttributes="Bold" />
 
-            <Label Text="Sign in to continue"
+            <Label Text="Email and password authentication"
                    FontSize="16"
                    TextColor="Gray" />
 
@@ -23,18 +23,34 @@
                    IsPassword="True"
                    Text="{Binding Password}" />
 
-            <HorizontalStackLayout Spacing="10">
-                <CheckBox IsChecked="{Binding RememberMe}" />
-                <Label Text="Remember me"
-                       VerticalOptions="Center" />
-            </HorizontalStackLayout>
+            <Button Text="Sign In"
+                    Command="{Binding SignInCommand}" />
 
-            <Button Text="Login"
-                    Command="{Binding LoginCommand}" />
+            <Button Text="Create Account"
+                    Command="{Binding SignUpCommand}" />
+
+            <Button Text="Sign Out"
+                    Command="{Binding SignOutCommand}" />
+
+            <Label Text="{Binding SignedInUser, StringFormat='Current user: {0}'}"
+                   IsVisible="{Binding IsSignedIn}"
+                   FontAttributes="Bold" />
 
             <Label Text="{Binding StatusMessage}"
-                   TextColor="Green"
-                   FontAttributes="Bold" />
+                   FontAttributes="Bold">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label"
+                                 Binding="{Binding IsSuccess}"
+                                 Value="True">
+                        <Setter Property="TextColor" Value="Green" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Label"
+                                 Binding="{Binding IsSuccess}"
+                                 Value="False">
+                        <Setter Property="TextColor" Value="Crimson" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
 
         </VerticalStackLayout>
     </ScrollView>
