@@ -7,7 +7,7 @@ namespace SmartTasks.Services
 {
     public class FirebaseAuthService : IAuthService
     {
-        private const string FirebaseApiKey = "PASTE_YOUR_FIREBASE_WEB_API_KEY";
+        private const string FirebaseApiKey = "AIzaSyCNy4WQG445zJKRqHSYPk5KZngNfkrgB2s";
 
         private const string EmailKey = "auth_email";
         private const string IdTokenKey = "auth_id_token";
@@ -22,6 +22,10 @@ namespace SmartTasks.Services
         public bool IsSignedIn { get; private set; }
 
         public string? CurrentUserEmail { get; private set; }
+
+        public string? CurrentUserId { get; private set; }
+
+        public string? CurrentIdToken { get; private set; }
 
         public FirebaseAuthService(HttpClient httpClient)
         {
@@ -55,6 +59,8 @@ namespace SmartTasks.Services
             SecureStorage.Default.Remove(ExpiresInKey);
 
             CurrentUserEmail = null;
+            CurrentUserId = null;
+            CurrentIdToken = null;
             IsSignedIn = false;
 
             RaiseAuthStateChanged();
@@ -66,16 +72,23 @@ namespace SmartTasks.Services
         {
             var email = await SecureStorage.Default.GetAsync(EmailKey);
             var idToken = await SecureStorage.Default.GetAsync(IdTokenKey);
+            var localId = await SecureStorage.Default.GetAsync(LocalIdKey);
 
-            if (!string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(idToken))
+            if (!string.IsNullOrWhiteSpace(email) &&
+                !string.IsNullOrWhiteSpace(idToken) &&
+                !string.IsNullOrWhiteSpace(localId))
             {
                 CurrentUserEmail = email;
+                CurrentUserId = localId;
+                CurrentIdToken = idToken;
                 IsSignedIn = true;
                 RaiseAuthStateChanged();
                 return true;
             }
 
             CurrentUserEmail = null;
+            CurrentUserId = null;
+            CurrentIdToken = null;
             IsSignedIn = false;
             RaiseAuthStateChanged();
             return false;
@@ -114,6 +127,8 @@ namespace SmartTasks.Services
                     await SecureStorage.Default.SetAsync(ExpiresInKey, authResponse.ExpiresIn ?? string.Empty);
 
                     CurrentUserEmail = authResponse.Email ?? email;
+                    CurrentUserId = authResponse.LocalId ?? string.Empty;
+                    CurrentIdToken = authResponse.IdToken ?? string.Empty;
                     IsSignedIn = true;
 
                     RaiseAuthStateChanged();

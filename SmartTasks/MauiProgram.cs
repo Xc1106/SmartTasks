@@ -25,6 +25,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ITaskService, TaskService>();
         builder.Services.AddSingleton<IThemeService, ThemeService>();
         builder.Services.AddSingleton<IAuthService, FirebaseAuthService>();
+        builder.Services.AddSingleton<ICloudTaskSyncService, FirestoreTaskSyncService>();
 
         builder.Services.AddSingleton<LoginViewModel>();
         builder.Services.AddSingleton<HomeViewModel>();

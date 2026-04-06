@@ -102,5 +102,20 @@ namespace SmartTasks.Services
             await LoadTasksAsync();
             EditingTask = null;
         }
+
+        public async Task ReplaceAllTasksAsync(IEnumerable<TaskItem> tasks)
+        {
+            if (_database is null)
+                return;
+
+            await _database.DeleteAllAsync<TaskItem>();
+
+            foreach (var task in tasks.OrderBy(t => t.Id))
+            {
+                await _database.InsertOrReplaceAsync(task);
+            }
+
+            await LoadTasksAsync();
+        }
     }
 }

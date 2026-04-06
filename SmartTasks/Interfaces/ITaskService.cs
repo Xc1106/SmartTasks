@@ -14,5 +14,6 @@ namespace SmartTasks.Interfaces
         Task ToggleTaskCompletionAsync(TaskItem task);
         Task DeleteTaskAsync(TaskItem task);
         Task UpdateTaskAsync(TaskItem task);
+        Task ReplaceAllTasksAsync(IEnumerable<TaskItem> tasks);
     }
 }
