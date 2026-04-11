@@ -28,6 +28,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ICloudTaskSyncService, FirestoreTaskSyncService>();
 
         builder.Services.AddSingleton<LoginViewModel>();
+        builder.Services.AddSingleton<RegisterViewModel>();
         builder.Services.AddSingleton<HomeViewModel>();
         builder.Services.AddSingleton<AddTaskViewModel>();
         builder.Services.AddSingleton<EditTaskViewModel>();
@@ -35,6 +36,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<AboutViewModel>();
 
         builder.Services.AddSingleton<LoginPage>();
+        builder.Services.AddSingleton<RegisterPage>();
         builder.Services.AddSingleton<HomePage>();
         builder.Services.AddSingleton<AddTaskPage>();
         builder.Services.AddSingleton<EditTaskPage>();
