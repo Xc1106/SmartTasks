@@ -162,11 +162,7 @@ namespace SmartTasks.Services
                 return false;
             }
 
-            if (FirestoreProjectId == "PASTE_YOUR_FIREBASE_PROJECT_ID")
-            {
-                error = "Please set your Firebase project ID first.";
-                return false;
-            }
+            
 
             error = string.Empty;
             return true;
