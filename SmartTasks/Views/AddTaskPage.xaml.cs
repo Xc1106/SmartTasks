@@ -4,9 +4,9 @@ namespace SmartTasks.Views;
 
 public partial class AddTaskPage : ContentPage
 {
-    public AddTaskPage()
+    public AddTaskPage(AddTaskViewModel viewModel)
     {
         InitializeComponent();
-        BindingContext = new AddTaskViewModel();
+        BindingContext = viewModel;
     }
 }
