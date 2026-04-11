@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SmartTasks.Views.CloudSyncPage"
+             Title="Cloud Sync">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="25" Spacing="16">
+
+            <Label Text="Cloud Synchronisation"
+                   FontSize="28"
+                   FontAttributes="Bold" />
+
+            <Label Text="{Binding CurrentUserEmail, StringFormat='Signed in as: {0}'}"
+                   IsVisible="{Binding IsAuthenticated}"
+                   FontAttributes="Bold"
+                   TextColor="Green" />
+
+            <Label Text="Please sign in first to use cloud sync."
+                   IsVisible="{Binding IsAuthenticationNoticeVisible}"
+                   FontAttributes="Bold"
+                   TextColor="Crimson" />
+
+            <Label Text="Use the buttons below to sync your local SQLite tasks with Firestore."
+                   FontSize="15"
+                   TextColor="Gray" />
+
+            <Button Text="Upload Local Tasks to Firestore"
+                    Command="{Binding UploadToCloudCommand}"
+                    IsEnabled="{Binding IsAuthenticated}" />
+
+            <Button Text="Download Tasks from Firestore"
+                    Command="{Binding DownloadFromCloudCommand}"
+                    IsEnabled="{Binding IsAuthenticated}" />
+
+            <Label Text="{Binding StatusMessage}"
+                   FontAttributes="Bold">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label"
+                                 Binding="{Binding IsSuccess}"
+                                 Value="True">
+                        <Setter Property="TextColor" Value="Green" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Label"
+                                 Binding="{Binding IsSuccess}"
+                                 Value="False">
+                        <Setter Property="TextColor" Value="Crimson" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

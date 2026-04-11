@@ -11,16 +11,6 @@
                    FontSize="28"
                    FontAttributes="Bold" />
 
-            <Label Text="{Binding CurrentUserEmail, StringFormat='Signed in as: {0}'}"
-                   IsVisible="{Binding IsAuthenticated}"
-                   FontAttributes="Bold"
-                   TextColor="Green" />
-
-            <Label Text="Please sign in first to use cloud sync."
-                   IsVisible="{Binding IsAuthenticationNoticeVisible}"
-                   FontAttributes="Bold"
-                   TextColor="Crimson" />
-
             <Label Text="Choose app theme"
                    FontSize="16" />
 
@@ -33,21 +23,6 @@
 
             <Button Text="Reset to System"
                     Command="{Binding ResetThemeCommand}" />
-
-            <BoxView HeightRequest="1"
-                     Color="LightGray" />
-
-            <Label Text="Cloud Sync"
-                   FontSize="20"
-                   FontAttributes="Bold" />
-
-            <Button Text="Upload Local Tasks to Firestore"
-                    Command="{Binding UploadToCloudCommand}"
-                    IsEnabled="{Binding IsAuthenticated}" />
-
-            <Button Text="Download Tasks from Firestore"
-                    Command="{Binding DownloadFromCloudCommand}"
-                    IsEnabled="{Binding IsAuthenticated}" />
 
             <Label Text="{Binding StatusMessage}"
                    FontAttributes="Bold">

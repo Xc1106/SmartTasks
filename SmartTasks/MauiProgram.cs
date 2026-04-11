@@ -33,6 +33,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<AddTaskViewModel>();
         builder.Services.AddSingleton<EditTaskViewModel>();
         builder.Services.AddSingleton<SettingsViewModel>();
+        builder.Services.AddSingleton<CloudSyncViewModel>();
         builder.Services.AddSingleton<AboutViewModel>();
 
         builder.Services.AddSingleton<LoginPage>();
@@ -41,6 +42,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<AddTaskPage>();
         builder.Services.AddSingleton<EditTaskPage>();
         builder.Services.AddSingleton<SettingsPage>();
+        builder.Services.AddSingleton<CloudSyncPage>();
         builder.Services.AddSingleton<AboutPage>();
 
 #if DEBUG
