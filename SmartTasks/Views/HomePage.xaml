@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:SmartTasks.Controls"
              x:Class="SmartTasks.Views.HomePage"
              x:Name="HomePageRoot"
              Title="Home">
@@ -41,49 +42,20 @@
             <Grid ColumnDefinitions="*,*,*"
                   ColumnSpacing="10">
 
-                <Border Grid.Column="0"
-                        Stroke="#D3D3D3"
-                        StrokeThickness="1"
-                        Padding="10">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Total"
-                               FontSize="14"
-                               TextColor="Gray" />
-                        <Label Text="{Binding TotalTasksCount}"
-                               FontSize="24"
-                               FontAttributes="Bold" />
-                    </VerticalStackLayout>
-                </Border>
+                <controls:TaskStatCard Grid.Column="0"
+                                       CardTitle="Total"
+                                       CardValue="{Binding TotalTasksCount}"
+                                       ValueTextColor="Black" />
 
-                <Border Grid.Column="1"
-                        Stroke="#D3D3D3"
-                        StrokeThickness="1"
-                        Padding="10">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Completed"
-                               FontSize="14"
-                               TextColor="Gray" />
-                        <Label Text="{Binding CompletedTasksCount}"
-                               FontSize="24"
-                               FontAttributes="Bold"
-                               TextColor="Green" />
-                    </VerticalStackLayout>
-                </Border>
+                <controls:TaskStatCard Grid.Column="1"
+                                       CardTitle="Completed"
+                                       CardValue="{Binding CompletedTasksCount}"
+                                       ValueTextColor="Green" />
 
-                <Border Grid.Column="2"
-                        Stroke="#D3D3D3"
-                        StrokeThickness="1"
-                        Padding="10">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Pending"
-                               FontSize="14"
-                               TextColor="Gray" />
-                        <Label Text="{Binding PendingTasksCount}"
-                               FontSize="24"
-                               FontAttributes="Bold"
-                               TextColor="DarkOrange" />
-                    </VerticalStackLayout>
-                </Border>
+                <controls:TaskStatCard Grid.Column="2"
+                                       CardTitle="Pending"
+                                       CardValue="{Binding PendingTasksCount}"
+                                       ValueTextColor="DarkOrange" />
 
             </Grid>
 
